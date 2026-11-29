@@ -9,7 +9,7 @@ parse-git-branch() {
 
 # iPhone backup location
 # `cd` to iPhone backup location (needs Full Disk Access)
-export IPHONE_BACKUP_DIRECTORY='~/Library/Application Support/MobileSync/Backup'
+export IPHONE_BACKUP_DIRECTORY="$HOME/Library/Application Support/MobileSync/Backup"
 
 # Add common bin locations
 export PATH="$HOME/.local/bin:$PATH"
@@ -139,28 +139,3 @@ fi
 if [ -f "$HOME/.bashrc" ]; then
 	source "$HOME/.bashrc"
 fi
-
-# >>> opsutils shell helpers >>>
-ops() {
-	case "$1" in
-	on) source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate" ;;
-	off) deactivate ;;
-	*) echo "usage: ops on|off" ;;
-	esac
-}
-
-opsutils() {
-	source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
-	command opsutils "$@"
-}
-
-opstf() {
-	source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
-	command opstf "$@"
-}
-
-opseu() {
-	source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
-	command opseu "$@"
-}
-# <<< opsutils shell helpers <<<
