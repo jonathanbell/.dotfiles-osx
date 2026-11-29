@@ -7,6 +7,10 @@ parse-git-branch() {
 	git branch 2>/dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/  [\1] /'
 }
 
+# iPhone backup location
+# `cd` to iPhone backup location (needs Full Disk Access)
+export IPHONE_BACKUP_DIRECTORY='~/Library/Application Support/MobileSync/Backup'
+
 # Add common bin locations
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -137,26 +141,26 @@ if [ -f "$HOME/.bashrc" ]; then
 fi
 
 # >>> opsutils shell helpers >>>
-ops () {
-    case "$1" in
-        (on) source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate" ;;
-        (off) deactivate ;;
-        (*) echo "usage: ops on|off" ;;
-    esac
+ops() {
+	case "$1" in
+	on) source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate" ;;
+	off) deactivate ;;
+	*) echo "usage: ops on|off" ;;
+	esac
 }
 
-opsutils () {
-    source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
-    command opsutils "$@"
+opsutils() {
+	source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
+	command opsutils "$@"
 }
 
-opstf () {
-    source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
-    command opstf "$@"
+opstf() {
+	source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
+	command opstf "$@"
 }
 
-opseu () {
-    source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
-    command opseu "$@"
+opseu() {
+	source "/Users/jonathan.bell/code/opsutils/.venv/bin/activate"
+	command opseu "$@"
 }
 # <<< opsutils shell helpers <<<
