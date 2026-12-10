@@ -48,3 +48,4 @@ fi
 
 # Use Opus and high effort, always.
 alias claude='PONYTAIL_DEFAULT_MODE=full claude --model opus --effort high'
+alias sant='PONYTAIL_DEFAULT_MODE=full claude --model opus --effort ultracode'
