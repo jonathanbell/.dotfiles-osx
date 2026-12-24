@@ -33,6 +33,14 @@ if ! brew list --versions "$FORMULA" >/dev/null 2>&1; then
 	brew install "$FORMULA"
 fi
 
+# The newest node@X is an alias for `node`, which may be an older major.
+INSTALLED=$(brew list --versions "$FORMULA" | awk '{print $NF}')
+
+if [ "${INSTALLED%%.*}" != "$VERSION" ]; then
+	echo "⬆️  $FORMULA resolves to $INSTALLED. Upgrading..."
+	brew upgrade "$FORMULA"
+fi
+
 # Unlink any currently linked node
 if brew list --versions node >/dev/null 2>&1; then
 	echo "🔗 Unlinking currently active node..."
