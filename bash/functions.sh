@@ -115,6 +115,42 @@ backup() {
 	fi
 }
 
+# Copy the latest iPhone backup to Dropbox, in a folder named after its date.
+# Safe to re-run: rsync picks up where an interrupted copy left off.
+backup_iphone() {
+	if [ -z "${JONATHAN_HOME:-}" ] || [ -z "${IPHONE_BACKUP_DIRECTORY:-}" ]; then
+		echo '🙈 JONATHAN_HOME and IPHONE_BACKUP_DIRECTORY must both be set. Exiting...'
+		return 1
+	fi
+
+	local info
+	info=$(command ls -t "$IPHONE_BACKUP_DIRECTORY"/*/Info.plist 2>/dev/null | head -n 1)
+
+	if [ -z "$info" ]; then
+		echo "❌ No backup found in $IPHONE_BACKUP_DIRECTORY (does your terminal have Full Disk Access?)"
+		return 1
+	fi
+
+	local source="${info%/*}"
+
+	if [ "$(plutil -extract SnapshotState raw "$source/Status.plist" 2>/dev/null)" != 'finished' ]; then
+		echo '❌ The latest backup is unfinished. Try again once Finder is done.'
+		return 1
+	fi
+
+	local destination
+	destination="$JONATHAN_HOME/Backups/iPhone/$(date -r "$info" +%F)"
+
+	echo "Copying iPhone backup to $destination"
+
+	if ! mkdir -p "$destination" || ! rsync -a "$source" "$destination/"; then
+		echo '❌ Copy failed. Run backup_iphone again to resume.'
+		return 1
+	fi
+
+	echo '📱 Done. Dropbox still needs time to upload it.'
+}
+
 keep_awake() (
 	lid=0
 	if [ "$1" = "--lid" ]; then
