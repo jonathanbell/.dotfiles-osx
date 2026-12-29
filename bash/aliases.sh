@@ -31,7 +31,7 @@ alias addwtfpl='wget -O LICENSE http://www.wtfpl.net/txt/copying/'
 alias correctsshpermissions='chmod 700 ~/.ssh && find ~/.ssh -type d -exec chmod 700 {} + && find ~/.ssh -type f -exec chmod 600 {} +'
 
 # Git
-alias gitdangerouslyreset='git checkout . && git branch | grep -v "master\|develop\|$(git rev-parse --abbrev-ref HEAD)" | xargs git branch -D && git branch && echo && echo "So tidy!" && echo'
+alias gitdangerouslyreset='git checkout . && git branch | grep -v "main\|master\|develop\|$(git rev-parse --abbrev-ref HEAD)" | xargs git branch -D && git branch && echo && echo "So tidy!" && echo'
 # Pretty print Git's history
 alias gitlog='git log --graph --oneline --all --decorate'
 
