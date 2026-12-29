@@ -51,15 +51,12 @@ if [[ $- == *i* ]]; then
 	# Omit duplicates from bash history and commands that begin with a space
 	export HISTCONTROL='erasedups:ignoreboth'
 
-	# Save multi-line commands as one command
-	shopt -s cmdhist
-
 	# Huge history. Doesn't appear to slow things down, so why not?
 	export HISTSIZE=50000
 	export HISTFILESIZE=50000
 
 	# Don't record some commands
-	export HISTIGNORE="&:[ ]*:exit:ls:bg:fg:history:clear:c"
+	export HISTIGNORE="exit:ls:bg:fg:history:clear:c"
 
 	# Auto-correct typo-s in path names when using `cd`
 	shopt -s cdspell
