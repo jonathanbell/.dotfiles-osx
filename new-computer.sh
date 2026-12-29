@@ -100,7 +100,7 @@ BREWPACKAGES=(
 	docker
 	wget
 	rsync
-	# It rips! 
+	# It rips!
 	ripgrep
 	ffmpeg
 	# Updates the Bash version vs the antique one that comes with OS X
@@ -118,10 +118,10 @@ BREWPACKAGES=(
 	python
 )
 
-# Install standard `brew` packages. An already-installed package exits non-zero,
-# which shouldn't stop the rest of the run.
+# Install standard `brew` packages. One failed install shouldn't stop the rest of
+# the run.
 for i in "${BREWPACKAGES[@]}"; do
-	brew install "$i" || echo >&2 "Skipping $i (already installed, or the install failed)"
+	brew install "$i" || echo >&2 "Skipping $i (the install failed)."
 done
 
 # NCU (NPM Check Updates )
@@ -157,7 +157,7 @@ BREWCASKS=(
 )
 
 for i in "${BREWCASKS[@]}"; do
-	brew install --cask "$i" || echo >&2 "Skipping $i (already installed, or the install failed)"
+	brew install --cask "$i" || echo >&2 "Skipping $i (the install failed)."
 done
 
 brew cleanup

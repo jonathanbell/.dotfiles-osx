@@ -41,7 +41,7 @@ Packages are managed as arrays (`BREWPACKAGES`, `BREWCASKS`) in `new-computer.sh
 `new-computer.sh` and `node/switch-node.sh` run under `set -euo pipefail`. Three consequences worth remembering when editing them:
 
 - Read any variable that might be unset as `${VAR:-}`, since `env.sh` may not exist yet. This applies to anything `new-computer.sh` sources, so `env.sh` and `functions.sh` have to be `set -u` clean too.
-- A command whose failure is expected (`killall` on a process that isn't running, `brew install` on an already-installed package) needs an explicit `|| true`.
+- A command whose failure is expected (`killall` on a process that isn't running, a `brew install` that must not stop the run) needs an explicit `|| true`.
 - On a fresh Mac the whole script runs under the system Bash 3.2, because Homebrew's Bash 5 isn't installed until part way through. Anything Bash 4+ (`shopt -s globstar`, associative arrays) fails there, and under `set -e` a failure is fatal. `.bash_profile` guards its `shopt` line with `|| true` for exactly this reason, and `new-computer.sh` drops out of `set -eu` around the `source ~/.bash_profile` line, since that file (and the `~/.bashrc` it sources) is written for an interactive shell rather than for strict mode.
 
 Never put `set -e` and friends inside a shell function in `functions.sh`. Functions share the interactive shell's options, so it would stay on for the rest of the session.
