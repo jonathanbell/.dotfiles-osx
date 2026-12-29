@@ -428,18 +428,16 @@ convert_images_to_jpg() {
 			continue
 		fi
 
-		local sips_exit
+		local quality=83 resize=()
 		if [ "$long_edge" -gt "$long_edge_max" ]; then
 			echo "🔄 Converting and resizing: $file -> $output"
-			sips -s format jpeg -s formatOptions 87 --resampleHeightWidthMax "$long_edge_max" "$file" --out "$output" >/dev/null 2>&1
-			sips_exit=$?
+			quality=87
+			resize=(--resampleHeightWidthMax "$long_edge_max")
 		else
 			echo "🔄 Converting (no resize needed): $file -> $output"
-			sips -s format jpeg -s formatOptions 83 "$file" --out "$output" >/dev/null 2>&1
-			sips_exit=$?
 		fi
 
-		if [ $sips_exit -eq 0 ]; then
+		if sips -s format jpeg -s formatOptions "$quality" "${resize[@]}" "$file" --out "$output" >/dev/null 2>&1; then
 			echo "✅ Successfully created: $output"
 			if rm "$file"; then
 				echo "🗑️  Deleted original: $file"
