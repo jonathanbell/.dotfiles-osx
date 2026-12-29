@@ -559,7 +559,7 @@ movtomp4() {
 
 		# Only delete the original once ffmpeg says the conversion actually worked.
 		# QuickTime can't play the 4:2:2 video that dv files would otherwise give.
-		if ffmpeg -i "$filename" -vcodec h264 -pix_fmt yuv420p -acodec aac -strict -2 "$output"; then
+		if ffmpeg -i "$filename" -vcodec h264 -pix_fmt yuv420p -acodec aac "$output"; then
 			echo "Converted: $filename to $output"
 			rm "$filename"
 		else
