@@ -2,7 +2,9 @@
 
 # Name and email
 git config --global user.name "Jonathan Bell"
-git config --global user.email "jonathanbell.ca@gmail.com"
+if [ "$IS_WORK_COMPUTER" != true ]; then
+	git config --global user.email "jonathanbell.ca@gmail.com"
+fi
 
 # Change the name of the main branch
 git config --global init.defaultBranch main
