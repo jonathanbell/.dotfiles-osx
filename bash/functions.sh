@@ -219,6 +219,12 @@ wifi_password() {
 	fi
 }
 
+# Print an image's long edge in pixels, or nothing if `sips` can't read it
+image_long_edge() {
+	sips -g pixelWidth -g pixelHeight "$1" 2>/dev/null |
+		awk '/pixel(Width|Height):/ && $2 + 0 > max { max = $2 + 0 } END { if (max) printf "%d", max }'
+}
+
 # Just a quick function to reduce an image's size by percentage
 # Note: `sips` has no percentage mode. `-Z` takes a pixel count, so read the
 # current dimensions and work out the target long edge here.
@@ -236,19 +242,12 @@ shrink_image() {
 		return 1
 	fi
 
-	local width height long_edge target
-	width=$(sips -g pixelWidth "$1" 2>/dev/null | awk '/pixelWidth:/ {print $2}')
-	height=$(sips -g pixelHeight "$1" 2>/dev/null | awk '/pixelHeight:/ {print $2}')
+	local long_edge target
+	long_edge=$(image_long_edge "$1")
 
-	if [ -z "$width" ] || [ -z "$height" ]; then
+	if [ -z "$long_edge" ]; then
 		echo "❌ Error: could not read the dimensions of: $1"
 		return 1
-	fi
-
-	if [ "$width" -ge "$height" ]; then
-		long_edge=$width
-	else
-		long_edge=$height
 	fi
 
 	target=$((long_edge * percentage / 100))
@@ -299,9 +298,6 @@ blogimages() {
 # Usage: bake_exif_rotation_to_jpegs /path/to/directory
 #        bake_exif_rotation_to_jpegs .
 #
-# Use recursively:
-#   find /path/to/folder -type d -print0 | while IFS= read -r -d '' dir; do bake_exif_rotation_to_jpegs "$dir"; done
-#
 # Parameters: $1 - Directory path containing image files to rotate
 bake_exif_rotation_to_jpegs() {
 	if [[ $# -ne 1 ]]; then
@@ -319,7 +315,6 @@ bake_exif_rotation_to_jpegs() {
 	echo "📂 Processing JPEGs in: $dir"
 	echo
 
-	# Find all JPEGs (case-insensitive)
 	find "$dir" -type f \( -iname "*.jpg" -o -iname "*.jpeg" \) | while read -r file; do
 		filename=$(basename "$file")
 
@@ -361,7 +356,9 @@ bake_exif_rotation_to_jpegs() {
 }
 
 # Converts various image formats:
-# HEIC, DNG, 3G2, 3GP, PSD, TIFF, TIF, BMP, PDF, DV, MPEG to JPEG.
+# HEIC, DNG, PSD, TIFF, TIF, BMP to JPEG.
+# PDFs are left out because `sips` only converts one page.
+# Videos are left out because `sips` can't read them (see `movtomp4`).
 # Automatically resizes images if their long edge exceeds IMAGE_LONG_EDGE_SIZE.
 # Deletes original files after successful conversion.
 #
@@ -403,16 +400,10 @@ convert_images_to_jpg() {
 	done < <(find "$dir" -type f \( \
 		-iname "*.heic" -o \
 		-iname "*.dng" -o \
-		-iname "*.3g2" -o \
-		-iname "*.3gp" -o \
 		-iname "*.psd" -o \
 		-iname "*.tiff" -o \
 		-iname "*.tif" -o \
-		-iname "*.bmp" -o \
-		-iname "*.pdf" -o \
-		-iname "*.dv" -o \
-		-iname "*.mpeg" -o \
-		-iname "*.mpg" \
+		-iname "*.bmp" \
 		\) -print0)
 
 	if [ ${#files[@]} -eq 0 ]; then
@@ -423,31 +414,20 @@ convert_images_to_jpg() {
 	echo "📁 Found ${#files[@]} file(s) to process"
 
 	for file in "${files[@]}"; do
-		# Get the directory and filename without extension
 		local file_dir=$(dirname "$file")
 		local filename=$(basename "$file")
 		local name="${filename%.*}"
 
 		local output="$file_dir/$name.jpg"
 
-		# Get image dimensions
-		local width=$(sips -g pixelWidth "$file" 2>/dev/null | awk '/pixelWidth:/ {print $2}')
-		local height=$(sips -g pixelHeight "$file" 2>/dev/null | awk '/pixelHeight:/ {print $2}')
+		local long_edge
+		long_edge=$(image_long_edge "$file")
 
-		# Check if sips could read the file
-		if [ -z "$width" ] || [ -z "$height" ]; then
+		if [ -z "$long_edge" ]; then
 			echo "⚠️  Warning: Could not read dimensions, skipping: $file"
 			continue
 		fi
 
-		# Determine the long edge
-		if [ "$width" -ge "$height" ]; then
-			local long_edge=$width
-		else
-			local long_edge=$height
-		fi
-
-		# Convert to JPEG with quality and resize if needed
 		local sips_exit
 		if [ "$long_edge" -gt "$long_edge_max" ]; then
 			echo "🔄 Converting and resizing: $file -> $output"
@@ -505,7 +485,6 @@ download_video() {
 	echo "🎬 Starting download..."
 	echo ""
 
-	# Download with optimized settings
 	yt-dlp \
 		--format-sort "res:1080,+size,+br,codec:h264:aac" \
 		--format "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=720][ext=mp4]+ba[ext=m4a]/b[height<=720][ext=mp4]/bv*+ba/b" \
@@ -556,23 +535,32 @@ download_video() {
 	fi
 }
 
-# Convert all mov video files in a directory into mp4's
+# Convert all mov, 3g2, 3gp, dv, mpeg and mpg files in a directory into mp4's
 movtomp4() {
 	shopt -s nullglob
-	local movies=(*.mov)
+	local movies=(*.mov *.3g2 *.3gp *.dv *.mpeg *.mpg)
 	shopt -u nullglob
 
 	if [ ${#movies[@]} -eq 0 ]; then
-		echo 'No mov files were found in this directory.'
-		echo 'movtomp4 Usage: "cd" to the directory where the mov video files are located and run "movtomp4" (then go grab a coffee).'
+		echo 'No mov, 3g2, 3gp, dv, mpeg or mpg files were found in this directory.'
+		echo 'movtomp4 Usage: "cd" to the directory where the video files are located and run "movtomp4" (then go grab a coffee).'
 		return 1
 	fi
 
-	local filename
+	local filename output
 	for filename in "${movies[@]}"; do
-		# Only delete the mov once ffmpeg says the conversion actually worked
-		if ffmpeg -i "$filename" -vcodec h264 -acodec aac -strict -2 "${filename%.mov}.mp4"; then
-			echo "Converted: $filename to ${filename%.mov}.mp4"
+		output="${filename%.*}.mp4"
+
+		# ffmpeg exits 0 when you decline to overwrite, so the original would go
+		if [ -e "$output" ]; then
+			echo "⚠️  $output already exists. Skipping $filename."
+			continue
+		fi
+
+		# Only delete the original once ffmpeg says the conversion actually worked.
+		# QuickTime can't play the 4:2:2 video that dv files would otherwise give.
+		if ffmpeg -i "$filename" -vcodec h264 -pix_fmt yuv420p -acodec aac -strict -2 "$output"; then
+			echo "Converted: $filename to $output"
 			rm "$filename"
 		else
 			echo "❌ ffmpeg failed on $filename. Keeping the original."

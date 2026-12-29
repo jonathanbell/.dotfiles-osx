@@ -48,7 +48,6 @@ killall Finder || true
 # https://osxdaily.com/2010/06/22/remove-the-last-login-message-from-the-terminal/
 touch ~/.hushlogin
 
-# Symlink .bash_profile
 link "$HOME/.dotfiles/bash/.bash_profile" "$HOME/.bash_profile"
 
 # Install Homebrew. Let the installer create and chown /opt/homebrew itself;
@@ -63,12 +62,10 @@ fi
 
 # Check that `brew` was installed
 if ! command -v brew >/dev/null 2>&1; then
-	# Homebrew is not installed correctly
 	echo >&2 "This script requires that Homebrew is installed. Aborting..."
 	exit 1
 fi
 
-# Ensure that we have a local bin directory to use
 mkdir -p ~/.local/bin
 
 # Add scripts and binaries to a PATH location

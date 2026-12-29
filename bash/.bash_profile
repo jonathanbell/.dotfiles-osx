@@ -8,7 +8,6 @@ parse-git-branch() {
 }
 
 # iPhone backup location
-# `cd` to iPhone backup location (needs Full Disk Access)
 export IPHONE_BACKUP_DIRECTORY="$HOME/Library/Application Support/MobileSync/Backup"
 
 # Add common bin locations
@@ -38,10 +37,9 @@ fi
 
 # This stuff is only needed in interactive shells
 if [[ $- == *i* ]]; then
-	# Add git completion
-	# https://medium.com/fusionqa/autocomplete-git-commands-and-branch-names-in-terminal-on-mac-os-x-4e0beac0388a
-	if [ -f "$HOME/.dotfiles/git/git-completion.bash" ]; then
-		. "$HOME/.dotfiles/git/git-completion.bash"
+	# Add git completion (ships with Apple's Command Line Tools)
+	if [ -f '/Library/Developer/CommandLineTools/usr/share/git-core/git-completion.bash' ]; then
+		. '/Library/Developer/CommandLineTools/usr/share/git-core/git-completion.bash'
 	fi
 
 	# Case-insensitive globbing (used in pathname expansion)
@@ -88,16 +86,10 @@ if [[ $- == *i* ]]; then
 	PROMPT_COMMAND='echo -ne "\033]0;${USER}@${HOSTNAME}\007"'
 fi
 
-# Hide the annoying Bash/Zsh deprecation warning
-# export BASH_SILENCE_DEPRECATION_WARNING=1
-
 # Prefer US English and use UTF-8
 export LANG='en_US.UTF-8'
 export LC_ALL='en_US.UTF-8'
 
-# Enable some Bash 4 features when possible. The system Bash on macOS is still
-# 3.2 and doesn't know these, so swallow the failure: `new-computer.sh` sources
-# this file under `set -e` before Homebrew's Bash 5 exists.
 shopt -s autocd globstar 2>/dev/null || true
 
 # Default editor. `vim` works everywhere (including over SSH, where there is no
@@ -117,7 +109,6 @@ if [ -f "$HOME/.dotfiles/bash/env.sh" ]; then
 	source "$HOME/.dotfiles/bash/env.sh"
 fi
 
-# Add aliases
 if [[ -f "$HOME/.dotfiles/bash/aliases.sh" && $- == *i* ]]; then
 	source "$HOME/.dotfiles/bash/aliases.sh"
 fi

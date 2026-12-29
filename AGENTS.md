@@ -9,7 +9,7 @@ macOS dotfiles repository for development and photography workflow setup. The ma
 ## Structure
 
 - `bash/` - Shell configuration: `.bash_profile` (main config, PATH, prompt), `aliases.sh`, `functions.sh`, `env.sh` (gitignored), `env.sh.example` (template), `quotes.txt`
-- `git/` - Git configuration (`gitconfig.sh`) and completion scripts
+- `git/` - Git configuration (`gitconfig.sh`)
 - `claude/` - Claude Code config files (`AGENTS.md`, statusline) symlinked to `~/.claude/`. `settings.json` is deliberately not versioned: each machine manages its own. Skills are deliberately **not** stored here: `new-computer.sh` installs them from their upstream repos with `npx skills add --global`.
 - `kitty/` - Kitty terminal config, symlinked to `~/.config/kitty/`
 - `node/` - Node version helper (`switch-node.sh`), symlinked onto `PATH` at `~/.local/bin/`

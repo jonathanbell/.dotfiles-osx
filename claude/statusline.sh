@@ -1,5 +1,4 @@
 #!/bin/bash
-# Read JSON input from stdin
 input=$(cat)
 
 CURRENT_MODEL=$(echo "$input" | jq -r '.model.display_name')
