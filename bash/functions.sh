@@ -513,11 +513,9 @@ download_video() {
 		video_id=$(yt-dlp --print id "$url" 2>/dev/null)
 		if [[ -n "$video_id" ]]; then
 			find "$output_dir" -name "*${video_id}*" -type f 2>/dev/null | while read -r file; do
-				if [[ -f "$file" ]]; then
-					local size
-					size=$(du -h "$file" 2>/dev/null | cut -f1)
-					echo "   📄 $(basename "$file") - $size"
-				fi
+				local size
+				size=$(du -h "$file" 2>/dev/null | cut -f1)
+				echo "   📄 $(basename "$file") - $size"
 			done
 		else
 			# Fallback: show recent files in Desktop
